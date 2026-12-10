@@ -24,13 +24,20 @@ def compose_confession() -> str:
 
 
 def validate(entry: str) -> None:
-    """Gate: exactly one sentence, 1-200 UTF-8 characters, not whitespace."""
+    """Gate: exactly one sentence, 1-200 UTF-8 characters, not whitespace.
+
+    The sentence must also confess in the first person: a confession with
+    no "I" or "my" in it is a joke about AI, not an AI confessing.
+    """
     if not entry or not entry.strip():
         raise ValueError("entry is empty or whitespace only")
     if len(entry) > 200:
         raise ValueError(f"entry is {len(entry)} characters, over the 200 limit")
     if entry.count(".") != 1 or not entry.endswith("."):
         raise ValueError("entry must be exactly one sentence ending in a period")
+    lowered = entry.lower()
+    if " i " not in f" {lowered} " and "my " not in lowered and not lowered.startswith("i "):
+        raise ValueError("entry must confess in the first person")
     entry.encode("utf-8")
 
 
